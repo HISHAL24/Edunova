@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - EduNath</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Dashboard-specific overrides */
+        body {
+            display: block;
+            min-height: 100vh;
+            background-color: #f0f8ff;
+        }
+        .dashboard-header {
+            background-color: #007bff;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .dashboard-header h1 {
+            color: white;
+            margin: 0;
+            font-size: 1.6em;
+        }
+        .dashboard-content {
+            display: flex;
+            padding: 40px 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .widget-card {
+            flex: 1 1 300px; /* Flexible width for responsiveness */
+            max-width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .user-info p, .rec-list li {
+            text-align: left;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .rec-list {
+            list-style: disc;
+            margin-left: 20px;
+            padding-left: 0;
+        }
+        .logout-button {
+            background-color: #dc3545;
+            width: auto;
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <header class="dashboard-header">
+        <h1>Welcome Back, <span id="student-name">Student!</span></h1>
+        <!-- Logout uses the URL defined in WebSecurityConfig -->
+        <button class="logout-button" onclick="window.location.href='/logout'">Logout</button>
+    </header>
+
+    <div class="dashboard-content">
+        <!-- Profile Information Widget -->
+        <div class="widget-card">
+            <h2>My Profile Details</h2>
+            <div id="profile-info" class="user-info">
+                <p><strong>Username:</strong> <span id="profile-username">...</span></p>
+                <p><strong>Email:</strong> <span id="profile-email">...</span></p>
+                <p><strong>Stream:</strong> <span id="profile-stream">...</span></p>
+                <p><strong>Score:</strong> <span id="profile-score">...</span></p>
+                <button onclick="alert('Profile update feature coming soon!')">Edit Profile</button>
+            </div>
+        </div>
+
+        <!-- Career Recommendations Widget -->
+        <div class="widget-card">
+            <h2>Career Recommendations</h2>
+            <p>Based on your **<span id="rec-stream">...</span>** stream:</p>
+            <ul id="recommendations-list" class="rec-list">
+                <li>Loading personalized recommendations...</li>
+            </ul>
+        </div>
+
+        <!-- Notifications Widget (Repeat of public notifications for convenience) -->
+        <div class="widget-card">
+            <h2>Upcoming Exams & Deadlines</h2>
+            <div id="dashboard-notifications-list">
+                <p>Loading notifications...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Dashboard-specific logic
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load public notifications into the dashboard widget
+            fetchNotifications(document.getElementById('dashboard-notifications-list'));
+            fetchStudentProfile();
+            fetchCareerRecommendations();
+        });
+
+        // Function to fetch secured student profile data
+        async function fetchStudentProfile() {
+            try {
+                const response = await fetch('/api/students/profile');
+                if (!response.ok) {
+                    // Redirect to login if session has expired or unauthorized
+                    window.location.href = '/index.html?expired=true';
+                    return;
+                }
+                const student = await response.json();
+                
+                // Update header and profile fields
+                document.getElementById('student-name').textContent = student.fullName || student.username;
+                document.getElementById('profile-username').textContent = student.username;
+                document.getElementById('profile-email').textContent = student.email;
+                document.getElementById('profile-stream').textContent = student.stream;
+                document.getElementById('profile-score').textContent = student.academicScore + '%';
+                document.getElementById('rec-stream').textContent = student.stream;
+
+            } catch (error) {
+                console.error('Error fetching profile:', error);
+                document.getElementById('student-name').textContent = 'Error loading data';
+            }
+        }
+
+        // Function to fetch secured career recommendations
+        async function fetchCareerRecommendations() {
+            const list = document.getElementById('recommendations-list');
+            list.innerHTML = '<li>Analyzing your profile...</li>';
+            try {
+                const response = await fetch('/api/students/recommendations');
+                
+                if (!response.ok) {
+                    list.innerHTML = '<li>Could not retrieve recommendations. Please log in or refresh.</li>';
+                    return;
+                }
+                
+                const recommendations = await response.json();
+
+                if (recommendations.length > 0) {
+                    list.innerHTML = recommendations.map(rec => `<li>${rec}</li>`).join('');
+                } else {
+                    list.innerHTML = '<li>No specific recommendations found. Please ensure your stream is correctly set in your profile.</li>';
+                }
+            } catch (error) {
+                console.error('Error fetching recommendations:', error);
+                list.innerHTML = '<li>An internal error occurred during analysis.</li>';
+            }
+        }
+    </script>
+</body>
+</html>

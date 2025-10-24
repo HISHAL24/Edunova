@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.edunath.edunova.service.CareerGuidanceServiceTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.041 s -- in com.edunath.edunova.service.CareerGuidanceServiceTest

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduNath: Career Guidance System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Custom layout for landing page */
+        body {
+            display: block;
+            min-height: 100vh;
+            background-color: #e6f0ff; /* Light blue background */
+        }
+        .header {
+            background-color: #007bff;
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 40px 20px;
+            flex-wrap: wrap; /* Responsive wrap for mobile */
+        }
+        .form-card, .notifications-section {
+            margin: 0;
+            max-width: 400px;
+            flex-grow: 1;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>EduNath: Career & College Guidance System</h1>
+        <p>Your path to the future starts here.</p>
+    </header>
+
+    <div class="auth-container">
+        <!-- Login/Register Form Card -->
+        <div class="container form-card" id="auth-form-container">
+            <!-- Title is dynamically updated by main.js -->
+            <h2>Student Login</h2>
+            <div id="auth-message" class="message-box message-error"></div>
+
+            <!-- Login Form (POSTs to Spring Security's default /login path) -->
+            <form id="login-form" action="/login" method="post">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+                <button type="submit">Log In</button>
+            </form>
+
+            <a href="#" id="toggle-register" class="toggle-link">Don't have an account? Register Here</a>
+
+            <!-- Registration Form (Hidden by default, submitted via main.js AJAX) -->
+            <form id="register-form" style="display:none;">
+                <div class="form-group">
+                    <label for="reg-username">Username</label>
+                    <input type="text" id="reg-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-fullname">Full Name</label>
+                    <input type="text" id="reg-fullname" name="fullName" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-stream">+2 Stream</label>
+                    <select id="reg-stream" name="stream" required>
+                        <option value="">Select Stream</option>
+                        <option value="Science">Science</option>
+                        <option value="Commerce">Commerce</option>
+                        <option value="Arts">Arts</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reg-score">+2 Score/Percentage</label>
+                    <input type="number" id="reg-score" name="academicScore" step="0.01" min="0" max="100" required>
+                </div>
+                <button type="submit" style="background-color: #ffc107;">Register Account</button>
+                <a href="#" id="toggle-login" class="toggle-link">Already registered? Go to Login</a>
+            </form>
+        </div>
+
+        <!-- Public Notifications Section -->
+        <div class="notifications-section">
+            <h2 style="color: #007bff; border-bottom: 2px solid #007bff;">Important Announcements</h2>
+            <div id="notifications-list">
+                <p>Loading notifications...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- main.js contains the logic for registration and fetching notifications -->
+    <script src="js/main.js"></script>
+</body>
+</html>

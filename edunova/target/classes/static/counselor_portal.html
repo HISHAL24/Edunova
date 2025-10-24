@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counsellor Portal - EduNath</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Portal specific styles */
+        body { background-color: #e6f7ff; }
+        .portal-header {
+            background-color: #004d99; /* Darker blue for professional look */
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+        }
+        .portal-header h1 { color: white; margin: 0; }
+        .portal-content {
+            display: flex;
+            gap: 25px;
+            padding: 0 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+        .portal-card {
+            flex: 1 1 300px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            min-height: 250px;
+        }
+        .portal-card h2 {
+            color: #004d99;
+            border-bottom: 2px solid #e0f0ff;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .query-item {
+            border-left: 4px solid #007bff;
+            padding: 10px;
+            margin-bottom: 15px;
+            background-color: #f8f8ff;
+            border-radius: 4px;
+        }
+        .query-item p {
+            margin: 0;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+    <header class="portal-header">
+        <h1>EduNath Counsellor Dashboard</h1>
+        <p>Welcome, Counsellor! Manage your students and appointments.</p>
+    </header>
+
+    <div class="portal-content">
+        <!-- Student Queries/Tasks Widget -->
+        <div class="portal-card" id="student-queries-widget">
+            <h2>Pending Student Queries</h2>
+            <div id="student-queries-list">
+                <p>Loading active student queries...</p>
+            </div>
+            <button onclick="alert('Query management interface opening...')">View All Queries</button>
+        </div>
+
+        <!-- Appointment Scheduling Widget -->
+        <div class="portal-card">
+            <h2>Scheduled Appointments</h2>
+            <ul id="appointments-list">
+                <li>09:00 AM - John Doe (Topic: Career Stream Choice)</li>
+                <li>10:30 AM - Sarah Khan (Topic: College Application Review)</li>
+                <li><a href="#" onclick="alert('Scheduling tool launching...')">Schedule New Appointment</a></li>
+            </ul>
+        </div>
+
+        <!-- Career Records/Analytics Widget -->
+        <div class="portal-card">
+            <h2>Student Record Management</h2>
+            <p>Quick Access:</p>
+            <ul>
+                <li>Total Active Students: <span id="active-students-count">...</span></li>
+                <li>Students Needing Follow-up: <span id="followup-count">...</span></li>
+                <li><button onclick="alert('Analytics report generating...')">View Counselor Performance</button></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchCounsellorData();
+            // Mock data display
+            document.getElementById('active-students-count').textContent = '125';
+            document.getElementById('followup-count').textContent = '14';
+        });
+
+        async function fetchCounsellorData() {
+            const listElement = document.getElementById('student-queries-list');
+            try {
+                const response = await fetch('/api/counsellor/dashboard');
+                
+                if (!response.ok) {
+                    // Unauthorized or session expired
+                    listElement.innerHTML = '<p style="color:red;">Error: Access Denied. Please ensure you are logged in as a Counsellor.</p>';
+                    return;
+                }
+
+                const queries = await response.json();
+
+                if (queries.length > 0) {
+                    const html = queries.map(query => `
+                        <div class="query-item">
+                            <p>${query}</p>
+                            <button style="margin-top: 5px;" onclick="alert('Responding to this query...')">Respond</button>
+                        </div>
+                    `).join('');
+                    listElement.innerHTML = html;
+                } else {
+                    listElement.innerHTML = '<p>No pending queries! Great job!</p>';
+                }
+
+            } catch (error) {
+                console.error('Error fetching counsellor dashboard data:', error);
+                listElement.innerHTML = '<p style="color:red;">Network Error: Could not connect to the server.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
